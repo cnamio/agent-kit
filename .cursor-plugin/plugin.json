@@ -1,0 +1,12 @@
+{
+  "name": "cnamio",
+  "displayName": "Cnamio",
+  "version": "1.0.3",
+  "description": "Adds custom domains to a web app with Cnamio: an integration skill and a remote MCP server that check a domain's DNS provider, create or list its records and confirm propagation.",
+  "author": { "name": "Cnamio", "url": "https://cnamio.com" },
+  "homepage": "https://cnamio.com/agents?utm_source=cursor-directory&utm_medium=agent",
+  "repository": "https://github.com/cnamio/agent-kit",
+  "license": "MIT",
+  "keywords": ["custom-domains", "dns", "saas", "mcp"],
+  "logo": "assets/icon.png"
+}

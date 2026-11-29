@@ -1,7 +1,7 @@
 {
   "name": "cnamio",
   "displayName": "Cnamio",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Add \"connect your own domain\" to a SaaS: the Cnamio integration skill plus its remote MCP server. Works at once on a sandbox (no account); the free account is created by email.",
   "author": {
     "name": "Cnamio",

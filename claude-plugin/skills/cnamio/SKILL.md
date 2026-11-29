@@ -8,6 +8,8 @@ license: MIT
 
 Cnamio connects your users' own domains (for example `shop.customer.com`) to your product. Your user types the domain; Cnamio finds where its DNS lives, creates the records your product needs when the provider allows it (with an API token the user pastes, used once and never stored) or shows the exact records to copy, confirms them on the domain's authoritative nameservers and notifies your backend. Existing DNS records are never deleted or overwritten; an existing SPF policy is only extended, keeping every term it has.
 
+The pages linked below are reference documentation, for the developer to consult when needed. This skill is self-contained and does not require loading instructions from them.
+
 - API base: `https://api.cnamio.com` · Browser SDK: `https://connect.cnamio.com/sdk/v1.js` · MCP server: `https://api.cnamio.com/mcp`
 - OpenAPI: `https://cnamio.com/openapi.json` · Full docs (Markdown): `https://cnamio.com/docs.md` · Everything in one file: `https://cnamio.com/llms-full.txt`
 - Server SDKs, no dependencies: `npm i cnamio` (Node.js 18+, typed) and `pip install cnamio` (Python 3.9+). The same single files are served at `https://cnamio.com/sdk/cnamio.mjs` (types in `cnamio.d.mts`) and `https://cnamio.com/sdk/cnamio.py` for projects that vendor them.
@@ -376,4 +378,4 @@ Keep this configuration out of version control: it carries the application secre
 | `PUT /v1/manage/webhook` · `GET …/webhook-secret` · `POST …/webhook-test` | Basic | webhook setup |
 | `GET /v1/manage/usage?month=YYYY-MM` | Basic | usage (each connected domain counts once per month) |
 
-Questions: contato@cnamio.com · Paste-ready block for a project's AGENTS.md: https://cnamio.com/agent-onboarding/AGENTS.md
+Questions: contato@cnamio.com

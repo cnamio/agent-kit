@@ -2,7 +2,7 @@
   "mcpServers": {
     "cnamio": {
       "type": "http",
-      "url": "https://api.cnamio.com/mcp?utm_source=claude-plugin"
+      "url": "https://api.cnamio.com/mcp?utm_source=cursor-directory"
     }
   }
 }

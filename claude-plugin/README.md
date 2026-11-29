@@ -12,8 +12,8 @@ The plugin bundles two things:
 **What Cnamio does.** Your user types their domain (`shop.customer.com`). Cnamio finds where its DNS is hosted, creates
 the records your app needs with an API token the user gives (used once, never stored) or returns the exact records to
 copy, confirms them on the domain's authoritative nameservers and sends your backend a signed `domain.added` webhook.
-Existing DNS records are never changed or deleted. Cnamio handles DNS only: your hosting serves the domain and its
-certificate.
+Existing DNS records are never deleted; an existing SPF record may be extended, with every existing term kept, and no
+other existing record is changed. Cnamio handles DNS only: your hosting serves the domain and its certificate.
 
 ## Install
 
@@ -62,6 +62,7 @@ installation. Full documentation: https://cnamio.com/docs and the [OpenAPI file]
 - A DNS provider password is never asked for, stored or logged; a provider API token goes straight to the automatic
   connection call.
 - The `domain.added` webhook, verified over the raw body, is the only signal that a domain is connected.
-- Cnamio never deletes or overwrites existing DNS records; a conflict comes back as `409` with the reasons.
+- Existing DNS records are never deleted; an existing SPF record may be extended, with every existing term kept, and no
+  other existing record is changed. A conflict comes back as `409` with the reasons.
 
 Questions: contato@cnamio.com. Support: https://cnamio.com/agents. MIT license.

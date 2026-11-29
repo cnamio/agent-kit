@@ -30,7 +30,7 @@ Title: `Submit Remote MCP Server: Cnamio (com.cnamio/domains)`
 - Description: Cnamio connects a SaaS's end-user custom domains (shop.customer.com). It finds where the domain's DNS
   is hosted, creates the needed records with an API token the user gives (used once, never stored) or returns the exact
   records to copy, confirms them on the authoritative nameservers and sends a signed webhook. Existing DNS records are
-  never changed or deleted. A sandbox session works without an account; the free account is created by email.
+  never deleted; an existing SPF record may be extended, with every existing term kept. A sandbox session works without an account; the free account is created by email.
 - Example prompts:
   - "Add custom domains for my users with Cnamio; start in the sandbox."
   - "Check where links.mybrand.com's DNS is hosted and what records it needs."

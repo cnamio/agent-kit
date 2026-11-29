@@ -10,7 +10,7 @@ Cnamio connects your users' own domains (for example `shop.customer.com`) to you
 
 - API base: `https://api.cnamio.com` · Browser SDK: `https://connect.cnamio.com/sdk/v1.js` · MCP server: `https://api.cnamio.com/mcp`
 - OpenAPI: `https://cnamio.com/openapi.json` · Full docs (Markdown): `https://cnamio.com/docs.md` · Everything in one file: `https://cnamio.com/llms-full.txt`
-- Server SDKs, no dependencies: one file each, served at `https://cnamio.com/sdk/cnamio.mjs` (Node.js 18+, types in `https://cnamio.com/sdk/cnamio.d.mts`) and `https://cnamio.com/sdk/cnamio.py` (Python 3.9+). Save the file into the project (for example `lib/cnamio.mjs` plus `lib/cnamio.d.mts`, or `app/cnamio.py`); there is no package to install yet, so do not install one named `cnamio` from npm or PyPI.
+- Server SDKs, no dependencies: `npm i cnamio` (Node.js 18+, typed) and `pip install cnamio` (Python 3.9+). The same single files are served at `https://cnamio.com/sdk/cnamio.mjs` (types in `cnamio.d.mts`) and `https://cnamio.com/sdk/cnamio.py` for projects that vendor them.
 - Framework recipes: `https://cnamio.com/recipes/nextjs.md`, `express.md`, `rails.md`, `laravel.md`, `django.md` (same base URL)
 - Credentials: an application id (`app_…`) and a secret (`cnm_sk_…`). Ask the project owner for them; if they have no account, see step 0. Build and test against the test application first. Never invent or hard-code them.
 
@@ -27,7 +27,7 @@ You can take the developer from zero to a working integration in this session:
    # → 202 { "received": true, "next_steps": [...], "sandbox": { ...a sandbox session... } }
    ```
 
-   (MCP: `start_signup`.) Cnamio emails them a link, saying an agent asked for it; opening it shows the Terms and the Privacy Policy, and once the developer accepts them there it creates the account: a test application (sandbox provider) and a live application on the free plan. Nothing is created before that, and the answer is the same whether or not the address already has an account (an existing one receives a sign-in link).
+   (MCP: `start_signup`, in two calls: the first, with the email alone, sends nothing and returns the address, the Terms and Privacy links and a `confirmation_token`; show them to the developer, and only after they confirm call it again with the same email, `consent: true` and `confirmationToken`.) Cnamio emails them a link, saying an agent asked for it; opening it shows the Terms and the Privacy Policy, and once the developer accepts them there it creates the account: a test application (sandbox provider) and a live application on the free plan. Nothing is created before that, and the answer is the same whether or not the address already has an account (an existing one receives a sign-in link).
 3. **The developer finishes it.** They open the link, generate the test application's secret in the dashboard (https://api.cnamio.com/panel) and set `CNAMIO_APPLICATION_ID` and `CNAMIO_SECRET` in the server environment themselves. Never ask them to paste the secret into the chat. Meanwhile, keep building with the sandbox session; switch to the test application's credentials, then to the live application's, when they are in the environment.
 
 Sign-ups and sandbox sessions are limited per address and per email, and each sandbox session to 20 distinct domains and 30 requests a minute (a 429 means wait, or get a new session); calls from a browser (with an `Origin` header) are refused.
@@ -36,10 +36,10 @@ Sign-ups and sandbox sessions are limited per address and per email, and each sa
 
 Follow these steps in the project you are working on. Adapt names and file locations to the project's framework and conventions; the examples use Node.js (Express or Next.js route handlers) and Python (FastAPI).
 
-**Shortcut for Node.js and Python projects:** instead of writing the HTTP calls by hand, save the server SDK into the project: `curl -fsS https://cnamio.com/sdk/cnamio.mjs -o lib/cnamio.mjs` plus `curl -fsS https://cnamio.com/sdk/cnamio.d.mts -o lib/cnamio.d.mts`, or `curl -fsS https://cnamio.com/sdk/cnamio.py -o app/cnamio.py`. It has no dependencies and sends its own User-Agent. It maps onto the steps below:
+**Shortcut for Node.js and Python projects:** instead of writing the HTTP calls by hand, install the server SDK (`npm i cnamio` or `pip install cnamio`; or save the single file into the project, for example `lib/cnamio.mjs` plus `lib/cnamio.d.mts`, or `app/cnamio.py`). It has no dependencies and sends its own User-Agent. It maps onto the steps below:
 
 ```js
-import { Cnamio, recordsForUser, verifyWebhook } from './lib/cnamio.mjs';
+import { Cnamio, recordsForUser, verifyWebhook } from 'cnamio';
 const cnamio = new Cnamio();                                   // reads CNAMIO_APPLICATION_ID and CNAMIO_SECRET
 const records = recordsForUser({ target: 'customers.yourapp.com', userId, ownershipKey: process.env.CNAMIO_OWNERSHIP_KEY }); // step 1
 const session = await cnamio.createSession({ userId, dnsRecords: records });   // step 3: send to the page as is
@@ -350,7 +350,8 @@ Keep this configuration out of version control: it carries the application secre
 - The secret stays on the server. The browser and agents running on behalf of end users get session tokens only.
 - Never store, log or forward a DNS provider token. Pass it straight to `/connect/automatic`.
 - Treat the webhook as the source of truth; the browser event can be lost if the user closes the tab, and in manual setups it only means the user says the records were added.
-- Limits: By default 60 requests per minute per address and per session token, under a ceiling of 600 per application. Your server is one address for all of your users, so reuse session tokens and ask for a per-application limit for server-to-server traffic. Errors are `{ "message": "…" }` with a fixed text.
+- Limits: requests per minute grow with the plan: 60 per address and per session token on Free and Starter (120 on Growth, 300 on Scale), under an application ceiling of 60, 600, 1,200 and 3,000. Your server is one address for all of your users, so reuse session tokens. Errors are `{ "message": "…" }` with a fixed text.
+- Monthly quota: a `402` on a connect route means the month is full: `code: "plan_limit_reached"` (Free) or `"overage_limit_reached"` (a paid plan at its ceiling of extra connections, 5x the quota). Do not retry before `resets_at`; show the end user a neutral "cannot connect this domain right now", never billing words. Plans are changed by the developer in the dashboard, not by the agent.
 - Content-Security-Policy: allow `script-src https://connect.cnamio.com` and `frame-src https://connect.cnamio.com` on the page that opens the window (and `connect-src https://connect.cnamio.com` if you call `cnamio.checkDomain` from the browser). The SDK at `/sdk/v1.js` is updated in place for fixes, so do not pin it with Subresource Integrity.
 - Retrying and changing domains: Cnamio never deletes records. After `failed`, or to switch to another domain, create a new session and connect again (a new `job_id`). To disconnect, stop serving the domain in your app and tell the user they may remove the records.
 - Setting or changing the webhook URL (`PUT /v1/manage/webhook`) does not change the webhook secret.

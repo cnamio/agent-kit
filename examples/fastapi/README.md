@@ -2,7 +2,8 @@
 
 Your users type their domain (`shop.customer.com`); the app asks Cnamio where its DNS lives, creates the records with
 the user's DNS provider token when they give one, or returns the exact records to copy, and follows the connection
-until it is live. Existing DNS records are never changed or deleted.
+until it is live. Existing DNS records are never deleted; an existing SPF record may be
+extended, with every existing term kept, and no other existing record is changed.
 
 ## Run it (no account needed)
 

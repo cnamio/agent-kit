@@ -18,7 +18,8 @@ records to copy, confirms propagation on the authoritative nameservers and sends
 - Production: https://api.cnamio.com/mcp, listed in the official MCP Registry as `com.cnamio/domains`.
 - Authentication: open for the integration guide, a sandbox session (`start_sandbox`) and the free sign-up
   (`start_signup`, email-verified); HTTP Basic with the application's id and secret for the domain tools.
-- Every tool has a title and readOnlyHint/destructiveHint; existing DNS records are never changed or deleted.
+- Every tool has a title and readOnlyHint/destructiveHint; existing DNS records are never deleted
+  (an existing SPF record may be extended, with every existing term kept).
 - Docs for agents: https://cnamio.com/agents, https://cnamio.com/llms.txt; security: https://cnamio.com/security
 - Public kit (skill, plugin, examples): https://github.com/cnamio/agent-kit · Support: contato@cnamio.com
 ```

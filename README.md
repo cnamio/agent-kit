@@ -9,8 +9,8 @@ and three runnable examples (Next.js, Express, FastAPI) that work without an acc
 **What Cnamio does.** Your user types their domain (`shop.customer.com`). Cnamio finds where its DNS is hosted, creates
 the records your app needs with an API token the user gives (used once, never stored) or returns the exact records to
 copy, confirms them on the domain's authoritative nameservers and sends your backend a signed `domain.added` webhook.
-Existing DNS records are never changed or deleted. Cnamio handles DNS only: your hosting serves the domain and its
-certificate.
+Existing DNS records are never deleted; an existing SPF record may be extended, with every existing term kept, and no
+other existing record is changed. Cnamio handles DNS only: your hosting serves the domain and its certificate.
 
 **No account needed to start.** `POST https://api.cnamio.com/v1/agent/sandbox` (or the MCP tool `start_sandbox`)
 returns a 30-minute session of a test application: any domain connects, nothing real is touched. The free account is
@@ -121,22 +121,29 @@ in [one file](https://cnamio.com/llms-full.txt).
 curl -s -X POST https://api.cnamio.com/v1/agent/sandbox    # a sandbox session: no account, nothing real touched
 ```
 
-### 3. The server SDK (one file)
+### 3. The server SDK
 
-One file, no dependencies, for Node.js 18+ and Python 3.9+. There is no package to install yet: save the file into the
-project and commit it.
+No dependencies, for Node.js 18+ and Python 3.9+: [`cnamio` on npm](https://www.npmjs.com/package/cnamio) and
+[`cnamio` on PyPI](https://pypi.org/project/cnamio/).
 
 ```bash
-curl -fsS https://cnamio.com/sdk/cnamio.mjs -o lib/cnamio.mjs && curl -fsS https://cnamio.com/sdk/cnamio.d.mts -o lib/cnamio.d.mts
-curl -fsS https://cnamio.com/sdk/cnamio.py -o app/cnamio.py
+npm i cnamio
+pip install cnamio
 ```
 
 ```js
-import { Cnamio, recordsForUser, verifyWebhook } from './lib/cnamio.mjs';
+import { Cnamio, recordsForUser, verifyWebhook } from 'cnamio';
 const cnamio = new Cnamio(); // reads CNAMIO_APPLICATION_ID and CNAMIO_SECRET
 const records = recordsForUser({ target: 'customers.yourapp.com', userId, ownershipKey: process.env.CNAMIO_OWNERSHIP_KEY });
 const check = await cnamio.checkDomain('shop.customer.com', records);
 const job = await cnamio.connect('shop.customer.com', records, { userId });
+```
+
+The same SDK is also served as single files, for projects that keep it in their own code (the examples here do):
+
+```bash
+curl -fsS https://cnamio.com/sdk/cnamio.mjs -o lib/cnamio.mjs && curl -fsS https://cnamio.com/sdk/cnamio.d.mts -o lib/cnamio.d.mts
+curl -fsS https://cnamio.com/sdk/cnamio.py -o app/cnamio.py
 ```
 
 ## What is in this repository
@@ -167,6 +174,7 @@ const job = await cnamio.connect('shop.customer.com', records, { userId });
 - The secret stays on the server: never in client code, never committed, never pasted into a chat. Never invent it.
 - Never ask for, store or log a DNS provider password; a provider API token goes straight to `connect_automatic`.
 - The `domain.added` webhook, verified over the raw body, is the only signal that a domain is connected.
-- Cnamio never deletes or overwrites existing DNS records; a conflict comes back as `409` with the reasons.
+- Existing DNS records are never deleted; an existing SPF record may be extended, with every existing term kept, and no
+  other existing record is changed. A conflict comes back as `409` with the reasons.
 
 Questions: contato@cnamio.com. MIT license.

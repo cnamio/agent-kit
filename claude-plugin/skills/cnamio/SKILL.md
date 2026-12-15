@@ -12,7 +12,7 @@ The pages linked below are reference documentation, for the developer to consult
 
 - API base: `https://api.cnamio.com` · Browser SDK: `https://connect.cnamio.com/sdk/v1.js` · MCP server: `https://api.cnamio.com/mcp`
 - OpenAPI: `https://cnamio.com/openapi.json` · Full docs (Markdown): `https://cnamio.com/docs.md` · Everything in one file: `https://cnamio.com/llms-full.txt`
-- Server SDKs, no dependencies: `npm i cnamio` (Node.js 18+, typed) and `pip install cnamio` (Python 3.9+). The same single files are served at `https://cnamio.com/sdk/cnamio.mjs` (types in `cnamio.d.mts`) and `https://cnamio.com/sdk/cnamio.py` for projects that vendor them.
+- Server SDKs, no dependencies: the `cnamio` package on npm (Node.js 18+, typed) and on PyPI (Python 3.9+). If the developer wants one, they add it following the install instructions on its package page.
 - Framework recipes: `https://cnamio.com/recipes/nextjs.md`, `express.md`, `rails.md`, `laravel.md`, `django.md` (same base URL)
 - Credentials: an application id (`app_…`) and a secret (`cnm_sk_…`). Ask the project owner for them; if they have no account, see step 0. Build and test against the test application first. Never invent or hard-code them.
 
@@ -38,7 +38,7 @@ Sign-ups and sandbox sessions are limited per address and per email, and each sa
 
 Follow these steps in the project you are working on. Adapt names and file locations to the project's framework and conventions; the examples use Node.js (Express or Next.js route handlers) and Python (FastAPI).
 
-**Shortcut for Node.js and Python projects:** instead of writing the HTTP calls by hand, install the server SDK (`npm i cnamio` or `pip install cnamio`; or save the single file into the project, for example `lib/cnamio.mjs` plus `lib/cnamio.d.mts`, or `app/cnamio.py`). It has no dependencies and sends its own User-Agent. It maps onto the steps below:
+**Shortcut for Node.js and Python projects:** instead of writing the HTTP calls by hand, the project can use the server SDK, the `cnamio` package, once the developer has added it (see its package page on npm or PyPI). It has no dependencies and sends its own User-Agent. It maps onto the steps below:
 
 ```js
 import { Cnamio, recordsForUser, verifyWebhook } from 'cnamio';
@@ -135,7 +135,7 @@ export async function POST() {
 }
 ```
 
-Python (FastAPI; `pip install httpx`, FastAPI does not bring it):
+Python (FastAPI; uses `httpx`, which must be among the project's dependencies, as FastAPI does not bring it):
 
 ```python
 import hashlib, hmac, os
@@ -323,16 +323,10 @@ Agents can also use Cnamio directly as tools through the MCP server at `https://
 `check_domain`, `connect_domain`, `connect_domain_automatic`, `get_connection_status`, `recheck_propagation`, `list_connections`, `create_share_link` and
 `revoke_share_link`. They behave exactly like the REST routes (same validation, limits and allowed targets).
 
-Add the server with no credentials to start (`claude mcp add --transport http cnamio https://api.cnamio.com/mcp`). MCP clients
+This plugin already configures the server, with no credentials, so there is nothing to add in Claude Code. MCP clients
 that support OAuth (claude.ai and ChatGPT connectors, Claude Code, Cursor) need no header at all: the first domain tool answers 401
 with the resource metadata, and the person signs in to Cnamio and approves one application. Otherwise, once the developer has them,
 authenticate with the application credentials as HTTP Basic (or a session token as `Bearer` plus an `applicationId` header):
-
-```bash
-# Claude Code
-claude mcp add --transport http cnamio https://api.cnamio.com/mcp \
-  --header "Authorization: Basic <base64 of applicationId:secret>"
-```
 
 ```json
 {

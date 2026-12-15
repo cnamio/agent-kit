@@ -47,8 +47,8 @@ installation. Full documentation: https://cnamio.com/docs and the [OpenAPI file]
 
 - The plugin's MCP configuration connects to `https://api.cnamio.com/mcp`. Code or commands produced with the skill may
   also call the Cnamio REST API at `https://api.cnamio.com`, load the browser SDK from `https://connect.cnamio.com` and,
-  when the developer chooses them, download the `cnamio` package from npm or PyPI, or the SDK files and documentation
-  from `https://cnamio.com`. The data sent is described below.
+  when the developer adds it, use the `cnamio` package from npm or PyPI. The skill runs no install or download
+  command itself. The data sent is described below.
 - The MCP URL carries `?utm_source=claude-plugin` so Cnamio can count, per day and in aggregate, how many agents came from this plugin; no address, user agent or
   email is kept with that count.
 - What reaches Cnamio is what a connection needs: the domain, the DNS records, your own user id (echoed back in jobs
